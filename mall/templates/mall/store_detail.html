@@ -1,0 +1,211 @@
+{% extends 'mall/base.html' %}
+
+{% block hero %}
+<div class="hero">
+    <h1>{{ store.name }}</h1>
+    <p>{{ store.get_category_display }} &nbsp;·&nbsp; {{ store.floor.mall.name }}</p>
+</div>
+{% endblock %}
+
+{% block content %}
+
+<!-- Store Info + Image -->
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-bottom:40px;">
+    <div>
+        {% if store.image_url %}
+        <img src="{{ store.image_url }}" alt="{{ store.name }}"
+             style="width:100%; border-radius:16px; object-fit:cover; max-height:280px;">
+        {% else %}
+        <div style="width:100%; height:280px; border-radius:16px;
+                    background:linear-gradient(135deg,#4c1d95,#1e40af);
+                    display:flex; align-items:center; justify-content:center; font-size:80px;">
+            {% if store.category == 'cinema' %}🎬
+            {% elif store.category == 'salon' %}💇
+            {% elif store.category == 'restaurant' %}🍽️
+            {% elif store.category == 'gaming' %}🎮
+            {% elif store.category == 'grocery' %}🛒
+            {% elif store.category == 'fashion' %}👗
+            {% else %}🏪{% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="card" style="padding:28px;">
+        <h2 style="margin-bottom:20px;">Store Details</h2>
+        <p style="margin-bottom:12px; color:#a5b4fc;">🏢 Floor: <strong style="color:#fff;">{{ store.floor.name }}</strong></p>
+        <p style="margin-bottom:12px; color:#a5b4fc;">🏬 Mall: <strong style="color:#fff;">{{ store.floor.mall.name }}</strong></p>
+        <p style="margin-bottom:12px; color:#a5b4fc;">📍 City: <strong style="color:#fff;">{{ store.floor.mall.city.name }}</strong></p>
+        <p style="margin-bottom:12px; color:#a5b4fc;">📂 Category: <strong style="color:#fff;">{{ store.get_category_display }}</strong></p>
+        <p style="margin-bottom:20px; color:#a5b4fc;">🕐 Timings: <strong style="color:#fff;">{{ store.open_time }} – {{ store.close_time }}</strong></p>
+
+        <!-- Average Rating -->
+        {% if avg_rating %}
+        <div style="background:#1e1b4b; border-radius:10px; padding:12px 16px; margin-bottom:16px;">
+            <span style="font-size:22px;">
+                {% for i in "12345" %}
+                    {% if forloop.counter <= avg_rating %}⭐{% else %}☆{% endif %}
+                {% endfor %}
+            </span>
+            <span style="color:#a78bfa; font-weight:700; margin-left:8px;">
+                {{ avg_rating|floatformat:1 }} / 5
+            </span>
+            <span style="color:#818cf8; font-size:13px;"> ({{ reviews.count }} review{{ reviews.count|pluralize }})</span>
+        </div>
+        {% endif %}
+
+        {% if not store.is_bookable %}
+        <span class="badge badge-walkin" style="font-size:14px; padding:8px 16px;">📍 Walk-in Only</span>
+        {% endif %}
+    </div>
+</div>
+
+{% if store.is_bookable %}
+<!-- Date Selector -->
+<p class="section-title">📅 Select a Date</p>
+<div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:32px;">
+    {% for day in days %}
+    <a href="?date={{ day|date:'Y-m-d' }}"
+       class="city-btn {% if day == selected_date %}active{% endif %}"
+       style="text-align:center; min-width:70px;">
+        <div style="font-size:11px;">{{ day|date:'D' }}</div>
+        <div style="font-size:18px; font-weight:700;">{{ day|date:'d' }}</div>
+        <div style="font-size:11px;">{{ day|date:'M' }}</div>
+    </a>
+    {% endfor %}
+</div>
+
+<!-- Time Slots -->
+<p class="section-title">🕐 Available Slots</p>
+<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(180px,1fr)); gap:14px; margin-bottom:48px;">
+    {% for slot in slots %}
+    <div class="card" style="padding:18px; text-align:center;">
+        <div style="font-size:16px; font-weight:700; margin-bottom:6px;">
+            {{ slot.start_time|time:'h:i A' }} – {{ slot.end_time|time:'h:i A' }}
+        </div>
+        <div style="font-size:13px; color:#818cf8; margin-bottom:12px;">
+            {{ slot.booked_seats }}/{{ slot.total_seats }} booked
+        </div>
+        <div style="background:#1e1b4b; border-radius:10px; height:6px; margin-bottom:14px; overflow:hidden;">
+            <div style="height:100%; border-radius:10px;
+                        width:{% widthratio slot.booked_seats slot.total_seats 100 %}%;
+                        background:{% if slot.booked_seats == slot.total_seats %}#ef4444{% else %}#22c55e{% endif %};">
+            </div>
+        </div>
+        {% if slot.is_available %}
+            <a href="{% url 'booking_confirm' slot.id %}" class="btn" style="width:100%; display:block;">Book →</a>
+        {% else %}
+            <span style="color:#ef4444; font-size:13px; font-weight:600;">Fully Booked</span>
+        {% endif %}
+    </div>
+    {% empty %}
+    <p style="color:#818cf8;">No slots available for this date.</p>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Reviews Section -->
+<p class="section-title">⭐ Customer Reviews</p>
+
+{% if messages %}
+{% for message in messages %}
+<div class="alert {% if message.tags == 'error' %}alert-error{% else %}alert-success{% endif %}" style="margin-bottom:16px;">
+    {{ message }}
+</div>
+{% endfor %}
+{% endif %}
+
+<!-- Add Review Form -->
+{% if user.is_authenticated and not user_reviewed %}
+<div class="card" style="padding:28px; margin-bottom:28px;">
+    <h2 style="margin-bottom:20px; font-size:18px;">✍️ Write a Review</h2>
+    <form method="POST" action="{% url 'add_review' store.id %}">
+        {% csrf_token %}
+
+        <!-- Star Rating Picker -->
+        <div style="margin-bottom:20px;">
+            <label style="color:#a5b4fc; font-size:13px; display:block; margin-bottom:10px;">Your Rating</label>
+            <div style="display:flex; gap:8px;" id="star-container">
+                {% for i in "12345" %}
+                <span class="star" data-value="{{ forloop.counter }}"
+                      style="font-size:32px; cursor:pointer; color:#374151; transition:color 0.1s;">★</span>
+                {% endfor %}
+            </div>
+            <input type="hidden" name="rating" id="rating-input" value="">
+        </div>
+
+        <div style="margin-bottom:20px;">
+            <label style="color:#a5b4fc; font-size:13px; display:block; margin-bottom:6px;">Comment (optional)</label>
+            <textarea name="comment" rows="3"
+                style="width:100%; padding:12px 16px; border-radius:10px; border:1px solid #4c1d95;
+                       background:#1e1b4b; color:white; font-size:14px; font-family:'Poppins',sans-serif;
+                       resize:vertical;">
+            </textarea>
+        </div>
+
+        <button type="submit" class="btn" style="padding:11px 28px;">Submit Review →</button>
+    </form>
+</div>
+
+<script>
+    const stars = document.querySelectorAll('.star');
+    const ratingInput = document.getElementById('rating-input');
+    let selected = 0;
+
+    stars.forEach(star => {
+        star.addEventListener('mouseover', function(){
+            let val = this.dataset.value;
+            stars.forEach(s => s.style.color = s.dataset.value <= val ? '#f59e0b' : '#374151');
+        });
+        star.addEventListener('mouseout', function(){
+            stars.forEach(s => s.style.color = s.dataset.value <= selected ? '#f59e0b' : '#374151');
+        });
+        star.addEventListener('click', function(){
+            selected = this.dataset.value;
+            ratingInput.value = selected;
+            stars.forEach(s => s.style.color = s.dataset.value <= selected ? '#f59e0b' : '#374151');
+        });
+    });
+</script>
+
+{% elif user.is_authenticated and user_reviewed %}
+<div style="background:#1e1b4b; border-radius:12px; padding:16px; margin-bottom:28px; color:#818cf8; font-size:14px;">
+    ✅ You have already reviewed this store. Thanks for your feedback!
+</div>
+{% else %}
+<div style="background:#1e1b4b; border-radius:12px; padding:16px; margin-bottom:28px;">
+    <p style="color:#818cf8; font-size:14px;">
+        <a href="{% url 'login' %}" style="color:#a78bfa;">Login</a> to write a review.
+    </p>
+</div>
+{% endif %}
+
+<!-- Reviews List -->
+{% if reviews %}
+<div style="display:flex; flex-direction:column; gap:14px; margin-bottom:40px;">
+    {% for review in reviews %}
+    <div class="card" style="padding:20px;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px;">
+            <div>
+                <strong style="color:#e0e7ff;">👤 {{ review.user.username }}</strong>
+                <span style="margin-left:12px; font-size:18px;">
+                    {% for i in "12345" %}
+                        {% if forloop.counter <= review.rating %}⭐{% endif %}
+                    {% endfor %}
+                </span>
+            </div>
+            <span style="color:#6d6d8a; font-size:12px;">{{ review.created_at|date:'d M Y' }}</span>
+        </div>
+        {% if review.comment %}
+        <p style="color:#a5b4fc; font-size:14px; margin:0;">{{ review.comment }}</p>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div style="text-align:center; padding:30px; color:#818cf8;">
+    <div style="font-size:40px; margin-bottom:12px;">💬</div>
+    <p>No reviews yet. Be the first to review!</p>
+</div>
+{% endif %}
+
+{% endblock %}

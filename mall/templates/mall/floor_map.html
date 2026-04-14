@@ -1,0 +1,400 @@
+{% extends 'mall/base.html' %}
+
+{% block hero %}
+<div class="hero">
+    <h1>🗺️ {{ mall.name }} — Floor Map</h1>
+    <p>Click a store on the map to see its details</p>
+</div>
+{% endblock %}
+
+{% block content %}
+
+<!-- Back link -->
+<a href="{% url 'mall_detail' mall.id %}"
+   style="display:inline-flex; align-items:center; gap:6px; color:#a78bfa;
+          text-decoration:none; font-size:14px; font-weight:600; margin-bottom:24px;">
+    ← Back to {{ mall.name }}
+</a>
+
+<!-- Floor Selector -->
+<div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:28px;">
+    {% for floor in floors %}
+    <a href="?floor={{ floor.id }}"
+       class="city-btn {% if floor.id == selected_floor.id %}active{% endif %}">
+        🏢 {{ floor.name }}
+    </a>
+    {% endfor %}
+</div>
+
+<div style="display:grid; grid-template-columns:1fr 320px; gap:24px; align-items:start;">
+
+    <!-- SVG Map -->
+    <div class="card" style="padding:24px;">
+        <h2 style="margin-bottom:20px; font-size:18px; color:#a78bfa;">
+            🏢 {{ selected_floor.name }}
+        </h2>
+
+        <svg id="floor-svg" viewBox="0 0 700 420" xmlns="http://www.w3.org/2000/svg"
+             style="width:100%; border-radius:12px; background:#1a1740; cursor:pointer;">
+
+            <!-- Floor background -->
+            <rect x="20" y="20" width="660" height="380" rx="12"
+                  fill="#16133d" stroke="#4c1d95" stroke-width="2"/>
+
+            <!-- Corridor horizontal -->
+            <rect x="20" y="195" width="660" height="30"
+                  fill="#2d2a5e" opacity="0.6"/>
+            <!-- Corridor vertical -->
+            <rect x="335" y="20" width="30" height="380"
+                  fill="#2d2a5e" opacity="0.6"/>
+
+            <!-- Corridor labels -->
+            <text x="350" y="215" text-anchor="middle" fill="#818cf8"
+                  font-size="11" font-family="Poppins,sans-serif">MAIN CORRIDOR</text>
+
+            <!-- Entrance -->
+            <rect x="315" y="375" width="70" height="25" rx="4" fill="#7c3aed"/>
+            <text x="350" y="392" text-anchor="middle" fill="white"
+                  font-size="11" font-family="Poppins,sans-serif" font-weight="600">ENTRANCE</text>
+
+            <!-- Store slots — top left quadrant -->
+            {% for store in selected_floor.stores.all %}
+                {% if forloop.counter == 1 %}
+                <g class="store-group" data-store="{{ store.id }}"
+                   data-name="{{ store.name }}" data-category="{{ store.get_category_display }}"
+                   data-bookable="{{ store.is_bookable }}" data-open="{{ store.open_time }}"
+                   data-close="{{ store.close_time }}" data-url="{% url 'store_detail' store.id %}"
+                   onclick="selectStore(this)">
+                    <rect x="30" y="30" width="140" height="80" rx="8"
+                          fill="#2d2a5e" stroke="#4c1d95" stroke-width="1.5"
+                          class="store-rect" id="rect-{{ store.id }}"/>
+                    <text x="100" y="65" text-anchor="middle" fill="#e0e7ff"
+                          font-size="12" font-family="Poppins,sans-serif" font-weight="600">
+                        {{ store.name|truncatechars:14 }}
+                    </text>
+                    <text x="100" y="82" text-anchor="middle" fill="#818cf8"
+                          font-size="10" font-family="Poppins,sans-serif">
+                        {% if store.category == 'cinema' %}🎬{% elif store.category == 'salon' %}💇{% elif store.category == 'restaurant' %}🍽️{% elif store.category == 'gaming' %}🎮{% elif store.category == 'grocery' %}🛒{% elif store.category == 'fashion' %}👗{% else %}🏪{% endif %}
+                        {{ store.get_category_display }}
+                    </text>
+                    {% if store.is_bookable %}
+                    <circle cx="158" cy="38" r="6" fill="#22c55e"/>
+                    {% endif %}
+                </g>
+                {% elif forloop.counter == 2 %}
+                <g class="store-group" data-store="{{ store.id }}"
+                   data-name="{{ store.name }}" data-category="{{ store.get_category_display }}"
+                   data-bookable="{{ store.is_bookable }}" data-open="{{ store.open_time }}"
+                   data-close="{{ store.close_time }}" data-url="{% url 'store_detail' store.id %}"
+                   onclick="selectStore(this)">
+                    <rect x="185" y="30" width="140" height="80" rx="8"
+                          fill="#2d2a5e" stroke="#4c1d95" stroke-width="1.5"
+                          class="store-rect" id="rect-{{ store.id }}"/>
+                    <text x="255" y="65" text-anchor="middle" fill="#e0e7ff"
+                          font-size="12" font-family="Poppins,sans-serif" font-weight="600">
+                        {{ store.name|truncatechars:14 }}
+                    </text>
+                    <text x="255" y="82" text-anchor="middle" fill="#818cf8"
+                          font-size="10" font-family="Poppins,sans-serif">
+                        {% if store.category == 'cinema' %}🎬{% elif store.category == 'salon' %}💇{% elif store.category == 'restaurant' %}🍽️{% elif store.category == 'gaming' %}🎮{% elif store.category == 'grocery' %}🛒{% elif store.category == 'fashion' %}👗{% else %}🏪{% endif %}
+                        {{ store.get_category_display }}
+                    </text>
+                    {% if store.is_bookable %}
+                    <circle cx="313" cy="38" r="6" fill="#22c55e"/>
+                    {% endif %}
+                </g>
+                {% elif forloop.counter == 3 %}
+                <g class="store-group" data-store="{{ store.id }}"
+                   data-name="{{ store.name }}" data-category="{{ store.get_category_display }}"
+                   data-bookable="{{ store.is_bookable }}" data-open="{{ store.open_time }}"
+                   data-close="{{ store.close_time }}" data-url="{% url 'store_detail' store.id %}"
+                   onclick="selectStore(this)">
+                    <rect x="30" y="120" width="140" height="80" rx="8"
+                          fill="#2d2a5e" stroke="#4c1d95" stroke-width="1.5"
+                          class="store-rect" id="rect-{{ store.id }}"/>
+                    <text x="100" y="155" text-anchor="middle" fill="#e0e7ff"
+                          font-size="12" font-family="Poppins,sans-serif" font-weight="600">
+                        {{ store.name|truncatechars:14 }}
+                    </text>
+                    <text x="100" y="172" text-anchor="middle" fill="#818cf8"
+                          font-size="10" font-family="Poppins,sans-serif">
+                        {% if store.category == 'cinema' %}🎬{% elif store.category == 'salon' %}💇{% elif store.category == 'restaurant' %}🍽️{% elif store.category == 'gaming' %}🎮{% elif store.category == 'grocery' %}🛒{% elif store.category == 'fashion' %}👗{% else %}🏪{% endif %}
+                        {{ store.get_category_display }}
+                    </text>
+                    {% if store.is_bookable %}
+                    <circle cx="158" cy="128" r="6" fill="#22c55e"/>
+                    {% endif %}
+                </g>
+                {% elif forloop.counter == 4 %}
+                <g class="store-group" data-store="{{ store.id }}"
+                   data-name="{{ store.name }}" data-category="{{ store.get_category_display }}"
+                   data-bookable="{{ store.is_bookable }}" data-open="{{ store.open_time }}"
+                   data-close="{{ store.close_time }}" data-url="{% url 'store_detail' store.id %}"
+                   onclick="selectStore(this)">
+                    <rect x="185" y="120" width="140" height="80" rx="8"
+                          fill="#2d2a5e" stroke="#4c1d95" stroke-width="1.5"
+                          class="store-rect" id="rect-{{ store.id }}"/>
+                    <text x="255" y="155" text-anchor="middle" fill="#e0e7ff"
+                          font-size="12" font-family="Poppins,sans-serif" font-weight="600">
+                        {{ store.name|truncatechars:14 }}
+                    </text>
+                    <text x="255" y="172" text-anchor="middle" fill="#818cf8"
+                          font-size="10" font-family="Poppins,sans-serif">
+                        {% if store.category == 'cinema' %}🎬{% elif store.category == 'salon' %}💇{% elif store.category == 'restaurant' %}🍽️{% elif store.category == 'gaming' %}🎮{% elif store.category == 'grocery' %}🛒{% elif store.category == 'fashion' %}👗{% else %}🏪{% endif %}
+                        {{ store.get_category_display }}
+                    </text>
+                    {% if store.is_bookable %}
+                    <circle cx="313" cy="128" r="6" fill="#22c55e"/>
+                    {% endif %}
+                </g>
+                {% elif forloop.counter == 5 %}
+                <g class="store-group" data-store="{{ store.id }}"
+                   data-name="{{ store.name }}" data-category="{{ store.get_category_display }}"
+                   data-bookable="{{ store.is_bookable }}" data-open="{{ store.open_time }}"
+                   data-close="{{ store.close_time }}" data-url="{% url 'store_detail' store.id %}"
+                   onclick="selectStore(this)">
+                    <rect x="375" y="30" width="140" height="80" rx="8"
+                          fill="#2d2a5e" stroke="#4c1d95" stroke-width="1.5"
+                          class="store-rect" id="rect-{{ store.id }}"/>
+                    <text x="445" y="65" text-anchor="middle" fill="#e0e7ff"
+                          font-size="12" font-family="Poppins,sans-serif" font-weight="600">
+                        {{ store.name|truncatechars:14 }}
+                    </text>
+                    <text x="445" y="82" text-anchor="middle" fill="#818cf8"
+                          font-size="10" font-family="Poppins,sans-serif">
+                        {% if store.category == 'cinema' %}🎬{% elif store.category == 'salon' %}💇{% elif store.category == 'restaurant' %}🍽️{% elif store.category == 'gaming' %}🎮{% elif store.category == 'grocery' %}🛒{% elif store.category == 'fashion' %}👗{% else %}🏪{% endif %}
+                        {{ store.get_category_display }}
+                    </text>
+                    {% if store.is_bookable %}
+                    <circle cx="503" cy="38" r="6" fill="#22c55e"/>
+                    {% endif %}
+                </g>
+                {% elif forloop.counter == 6 %}
+                <g class="store-group" data-store="{{ store.id }}"
+                   data-name="{{ store.name }}" data-category="{{ store.get_category_display }}"
+                   data-bookable="{{ store.is_bookable }}" data-open="{{ store.open_time }}"
+                   data-close="{{ store.close_time }}" data-url="{% url 'store_detail' store.id %}"
+                   onclick="selectStore(this)">
+                    <rect x="530" y="30" width="140" height="80" rx="8"
+                          fill="#2d2a5e" stroke="#4c1d95" stroke-width="1.5"
+                          class="store-rect" id="rect-{{ store.id }}"/>
+                    <text x="600" y="65" text-anchor="middle" fill="#e0e7ff"
+                          font-size="12" font-family="Poppins,sans-serif" font-weight="600">
+                        {{ store.name|truncatechars:14 }}
+                    </text>
+                    <text x="600" y="82" text-anchor="middle" fill="#818cf8"
+                          font-size="10" font-family="Poppins,sans-serif">
+                        {% if store.category == 'cinema' %}🎬{% elif store.category == 'salon' %}💇{% elif store.category == 'restaurant' %}🍽️{% elif store.category == 'gaming' %}🎮{% elif store.category == 'grocery' %}🛒{% elif store.category == 'fashion' %}👗{% else %}🏪{% endif %}
+                        {{ store.get_category_display }}
+                    </text>
+                    {% if store.is_bookable %}
+                    <circle cx="658" cy="38" r="6" fill="#22c55e"/>
+                    {% endif %}
+                </g>
+                {% elif forloop.counter == 7 %}
+                <g class="store-group" data-store="{{ store.id }}"
+                   data-name="{{ store.name }}" data-category="{{ store.get_category_display }}"
+                   data-bookable="{{ store.is_bookable }}" data-open="{{ store.open_time }}"
+                   data-close="{{ store.close_time }}" data-url="{% url 'store_detail' store.id %}"
+                   onclick="selectStore(this)">
+                    <rect x="375" y="120" width="140" height="80" rx="8"
+                          fill="#2d2a5e" stroke="#4c1d95" stroke-width="1.5"
+                          class="store-rect" id="rect-{{ store.id }}"/>
+                    <text x="445" y="155" text-anchor="middle" fill="#e0e7ff"
+                          font-size="12" font-family="Poppins,sans-serif" font-weight="600">
+                        {{ store.name|truncatechars:14 }}
+                    </text>
+                    <text x="445" y="172" text-anchor="middle" fill="#818cf8"
+                          font-size="10" font-family="Poppins,sans-serif">
+                        {% if store.category == 'cinema' %}🎬{% elif store.category == 'salon' %}💇{% elif store.category == 'restaurant' %}🍽️{% elif store.category == 'gaming' %}🎮{% elif store.category == 'grocery' %}🛒{% elif store.category == 'fashion' %}👗{% else %}🏪{% endif %}
+                        {{ store.get_category_display }}
+                    </text>
+                    {% if store.is_bookable %}
+                    <circle cx="503" cy="128" r="6" fill="#22c55e"/>
+                    {% endif %}
+                </g>
+                {% elif forloop.counter == 8 %}
+                <g class="store-group" data-store="{{ store.id }}"
+                   data-name="{{ store.name }}" data-category="{{ store.get_category_display }}"
+                   data-bookable="{{ store.is_bookable }}" data-open="{{ store.open_time }}"
+                   data-close="{{ store.close_time }}" data-url="{% url 'store_detail' store.id %}"
+                   onclick="selectStore(this)">
+                    <rect x="530" y="120" width="140" height="80" rx="8"
+                          fill="#2d2a5e" stroke="#4c1d95" stroke-width="1.5"
+                          class="store-rect" id="rect-{{ store.id }}"/>
+                    <text x="600" y="155" text-anchor="middle" fill="#e0e7ff"
+                          font-size="12" font-family="Poppins,sans-serif" font-weight="600">
+                        {{ store.name|truncatechars:14 }}
+                    </text>
+                    <text x="600" y="172" text-anchor="middle" fill="#818cf8"
+                          font-size="10" font-family="Poppins,sans-serif">
+                        {% if store.category == 'cinema' %}🎬{% elif store.category == 'salon' %}💇{% elif store.category == 'restaurant' %}🍽️{% elif store.category == 'gaming' %}🎮{% elif store.category == 'grocery' %}🛒{% elif store.category == 'fashion' %}👗{% else %}🏪{% endif %}
+                        {{ store.get_category_display }}
+                    </text>
+                    {% if store.is_bookable %}
+                    <circle cx="658" cy="128" r="6" fill="#22c55e"/>
+                    {% endif %}
+                </g>
+                {% elif forloop.counter == 9 %}
+                <g class="store-group" data-store="{{ store.id }}"
+                   data-name="{{ store.name }}" data-category="{{ store.get_category_display }}"
+                   data-bookable="{{ store.is_bookable }}" data-open="{{ store.open_time }}"
+                   data-close="{{ store.close_time }}" data-url="{% url 'store_detail' store.id %}"
+                   onclick="selectStore(this)">
+                    <rect x="30" y="235" width="140" height="80" rx="8"
+                          fill="#2d2a5e" stroke="#4c1d95" stroke-width="1.5"
+                          class="store-rect" id="rect-{{ store.id }}"/>
+                    <text x="100" y="270" text-anchor="middle" fill="#e0e7ff"
+                          font-size="12" font-family="Poppins,sans-serif" font-weight="600">
+                        {{ store.name|truncatechars:14 }}
+                    </text>
+                    <text x="100" y="287" text-anchor="middle" fill="#818cf8"
+                          font-size="10" font-family="Poppins,sans-serif">
+                        {% if store.category == 'cinema' %}🎬{% elif store.category == 'salon' %}💇{% elif store.category == 'restaurant' %}🍽️{% elif store.category == 'gaming' %}🎮{% elif store.category == 'grocery' %}🛒{% elif store.category == 'fashion' %}👗{% else %}🏪{% endif %}
+                        {{ store.get_category_display }}
+                    </text>
+                    {% if store.is_bookable %}
+                    <circle cx="158" cy="243" r="6" fill="#22c55e"/>
+                    {% endif %}
+                </g>
+                {% elif forloop.counter == 10 %}
+                <g class="store-group" data-store="{{ store.id }}"
+                   data-name="{{ store.name }}" data-category="{{ store.get_category_display }}"
+                   data-bookable="{{ store.is_bookable }}" data-open="{{ store.open_time }}"
+                   data-close="{{ store.close_time }}" data-url="{% url 'store_detail' store.id %}"
+                   onclick="selectStore(this)">
+                    <rect x="185" y="235" width="140" height="80" rx="8"
+                          fill="#2d2a5e" stroke="#4c1d95" stroke-width="1.5"
+                          class="store-rect" id="rect-{{ store.id }}"/>
+                    <text x="255" y="270" text-anchor="middle" fill="#e0e7ff"
+                          font-size="12" font-family="Poppins,sans-serif" font-weight="600">
+                        {{ store.name|truncatechars:14 }}
+                    </text>
+                    <text x="255" y="287" text-anchor="middle" fill="#818cf8"
+                          font-size="10" font-family="Poppins,sans-serif">
+                        {% if store.category == 'cinema' %}🎬{% elif store.category == 'salon' %}💇{% elif store.category == 'restaurant' %}🍽️{% elif store.category == 'gaming' %}🎮{% elif store.category == 'grocery' %}🛒{% elif store.category == 'fashion' %}👗{% else %}🏪{% endif %}
+                        {{ store.get_category_display }}
+                    </text>
+                    {% if store.is_bookable %}
+                    <circle cx="313" cy="243" r="6" fill="#22c55e"/>
+                    {% endif %}
+                </g>
+                {% endif %}
+            {% endfor %}
+
+            <!-- Legend -->
+            <circle cx="35" cy="405" r="5" fill="#22c55e"/>
+            <text x="46" y="409" fill="#818cf8" font-size="10"
+                  font-family="Poppins,sans-serif">Bookable</text>
+            <rect x="110" y="399" width="10" height="10" rx="2" fill="#2d2a5e"
+                  stroke="#4c1d95" stroke-width="1"/>
+            <text x="126" y="409" fill="#818cf8" font-size="10"
+                  font-family="Poppins,sans-serif">Walk-in</text>
+        </svg>
+    </div>
+
+    <!-- Store Info Panel -->
+    <div>
+        <div id="store-panel" class="card" style="padding:24px;">
+            <div id="default-msg" style="text-align:center; padding:20px 0;">
+                <div style="font-size:48px; margin-bottom:12px;">👆</div>
+                <p style="color:#818cf8; font-size:14px;">
+                    Click any store on the map to see its details
+                </p>
+            </div>
+            <div id="store-info" style="display:none;">
+                <div id="store-icon" style="font-size:48px; margin-bottom:12px; text-align:center;"></div>
+                <h2 id="store-name" style="font-size:20px; margin-bottom:16px; color:#e0e7ff;"></h2>
+                <p style="margin-bottom:10px; color:#a5b4fc;">
+                    📂 Category: <strong id="store-cat" style="color:#fff;"></strong>
+                </p>
+                <p style="margin-bottom:10px; color:#a5b4fc;">
+                    🕐 Timings: <strong id="store-time" style="color:#fff;"></strong>
+                </p>
+                <p style="margin-bottom:20px;" id="store-status"></p>
+                <a id="store-link" href="#" class="btn btn-block" style="text-align:center;">
+                    View Store →
+                </a>
+            </div>
+        </div>
+
+        <!-- Floor stores list -->
+        <div class="card" style="padding:20px; margin-top:16px;">
+            <h2 style="font-size:15px; margin-bottom:14px; color:#a78bfa;">
+                📋 All Stores on {{ selected_floor.name }}
+            </h2>
+            {% for store in selected_floor.stores.all %}
+            <div style="display:flex; align-items:center; gap:10px; padding:8px 0;
+                        border-bottom:1px solid rgba(139,92,246,0.1); cursor:pointer;"
+                 onclick="highlightFromList('{{ store.id }}')">
+                <span style="font-size:18px;">
+                    {% if store.category == 'cinema' %}🎬
+                    {% elif store.category == 'salon' %}💇
+                    {% elif store.category == 'restaurant' %}🍽️
+                    {% elif store.category == 'gaming' %}🎮
+                    {% elif store.category == 'grocery' %}🛒
+                    {% elif store.category == 'fashion' %}👗
+                    {% else %}🏪{% endif %}
+                </span>
+                <div>
+                    <div style="font-size:13px; font-weight:600; color:#e0e7ff;">{{ store.name }}</div>
+                    <div style="font-size:11px; color:#818cf8;">{{ store.get_category_display }}</div>
+                </div>
+                {% if store.is_bookable %}
+                <span class="badge badge-bookable" style="margin-left:auto; font-size:11px;">✅</span>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<script>
+    var selectedRect = null;
+
+    function selectStore(el) {
+        // Reset previous
+        if (selectedRect) {
+            selectedRect.setAttribute('fill', '#2d2a5e');
+            selectedRect.setAttribute('stroke', '#4c1d95');
+            selectedRect.setAttribute('stroke-width', '1.5');
+        }
+
+        var storeId = el.dataset.store;
+        var rect = document.getElementById('rect-' + storeId);
+        rect.setAttribute('fill', '#4c1d95');
+        rect.setAttribute('stroke', '#a78bfa');
+        rect.setAttribute('stroke-width', '3');
+        selectedRect = rect;
+
+        var icons = {
+            'Cinema': '🎬', 'Salon & Spa': '💇', 'Restaurant': '🍽️',
+            'Gaming Zone': '🎮', 'Grocery': '🛒', 'Fashion': '👗', 'Other': '🏪'
+        };
+
+        document.getElementById('default-msg').style.display = 'none';
+        document.getElementById('store-info').style.display = 'block';
+        document.getElementById('store-icon').textContent = icons[el.dataset.category] || '🏪';
+        document.getElementById('store-name').textContent = el.dataset.name;
+        document.getElementById('store-cat').textContent = el.dataset.category;
+        document.getElementById('store-time').textContent = el.dataset.open + ' – ' + el.dataset.close;
+        document.getElementById('store-link').href = el.dataset.url;
+
+        var statusEl = document.getElementById('store-status');
+        if (el.dataset.bookable === 'True') {
+            statusEl.innerHTML = '<span class="badge badge-bookable" style="font-size:13px; padding:6px 14px;">✅ Bookable — Click to Book</span>';
+        } else {
+            statusEl.innerHTML = '<span class="badge badge-walkin" style="font-size:13px; padding:6px 14px;">📍 Walk-in Only</span>';
+        }
+    }
+
+    function highlightFromList(storeId) {
+        var group = document.querySelector('[data-store="' + storeId + '"]');
+        if (group) {
+            selectStore(group);
+            group.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    }
+</script>
+
+{% endblock %}

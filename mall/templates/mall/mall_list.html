@@ -1,0 +1,40 @@
+{% extends 'mall/base.html' %}
+
+{% block hero %}
+<div class="hero">
+    <h1>Malls in {{ city.name }}</h1>
+    <p>Pick a mall to explore stores and make bookings</p>
+</div>
+{% endblock %}
+
+{% block content %}
+
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+    <p class="section-title" style="margin-bottom:0;">{{ malls.count }} Mall{{ malls.count|pluralize }} Found</p>
+    <a href="{% url 'home' %}" style="color:#a78bfa; font-size:14px; text-decoration:none;">← Back to Cities</a>
+</div>
+
+<div class="card-grid">
+    {% for mall in malls %}
+    <div class="card">
+        {% if mall.image_url %}
+        <img src="{{ mall.image_url }}" alt="{{ mall.name }}" class="card-img">
+        {% else %}
+        <div class="card-img-placeholder">🏢</div>
+        {% endif %}
+        <div class="card-body">
+            <span class="city-label">📍 {{ city.name }}</span>
+            <h2>{{ mall.name }}</h2>
+            <p>{{ mall.address|truncatechars:60 }}</p>
+            <span style="font-size:12px; color:#818cf8;">🏪 {{ mall.floors.count }} Floors</span>
+            <a href="{% url 'mall_detail' mall.id %}" class="btn btn-block" style="margin-top:12px;">
+                Enter Mall →
+            </a>
+        </div>
+    </div>
+    {% empty %}
+    <p style="color:#818cf8;">No malls found in this city.</p>
+    {% endfor %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends 'mall/base.html' %}
+
+{% block hero %}
+<div class="hero">
+    <h1>My Bookings</h1>
+    <p>All your upcoming and past bookings in one place</p>
+</div>
+{% endblock %}
+
+{% block content %}
+
+{% if bookings %}
+<div style="display:flex; flex-direction:column; gap:16px;">
+    {% for booking in bookings %}
+    <div class="card" style="padding:24px;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
+            <div>
+                <h2 style="font-size:18px; margin-bottom:6px;">{{ booking.slot.store.name }}</h2>
+                <p style="color:#818cf8; font-size:13px; margin-bottom:4px;">
+                    🏬 {{ booking.slot.store.floor.mall.name }} &nbsp;·&nbsp;
+                    📍 {{ booking.slot.store.floor.mall.city.name }}
+                </p>
+                <p style="color:#a5b4fc; font-size:13px; margin-bottom:4px;">
+                    📅 {{ booking.slot.date }} &nbsp;|&nbsp;
+                    🕐 {{ booking.slot.start_time|time:'h:i A' }} – {{ booking.slot.end_time|time:'h:i A' }}
+                </p>
+                <p style="color:#6d6d8a; font-size:12px;">
+                    💳 {{ booking.payment_id }}
+                </p>
+            </div>
+            <div style="text-align:right;">
+                {% if booking.status == 'confirmed' %}
+                <span class="badge badge-bookable" style="font-size:13px; padding:6px 14px;">✅ Confirmed</span>
+                {% elif booking.status == 'cancelled' %}
+                <span class="badge" style="background:#7f1d1d; color:#fecaca; font-size:13px; padding:6px 14px;">❌ Cancelled</span>
+                {% else %}
+                <span class="badge badge-walkin" style="font-size:13px; padding:6px 14px;">⏳ Pending</span>
+                {% endif %}
+                <p style="color:#6d6d8a; font-size:11px; margin-top:8px;">
+                    Booked {{ booking.booked_at|date:'d M Y' }}
+                </p>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div style="text-align:center; padding:60px 0;">
+    <div style="font-size:60px; margin-bottom:16px;">📭</div>
+    <h2 style="margin-bottom:8px; color:#e0e7ff;">No bookings yet!</h2>
+    <p style="color:#818cf8; margin-bottom:24px;">Start exploring malls and book your first slot.</p>
+    <a href="{% url 'home' %}" class="btn">Explore Malls →</a>
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,192 @@
+{% extends 'mall/base.html' %}
+
+{% block hero %}
+<div class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+        <div style="display:inline-block; background:rgba(124,58,237,0.15);
+                    border:1px solid rgba(124,58,237,0.3); border-radius:30px;
+                    padding:6px 18px; font-size:13px; color:#a78bfa;
+                    margin-bottom:20px; font-weight:600;">
+            🚀 India's Smartest Mall Platform
+        </div>
+        <h1>Discover &<br>Book Your Mall</h1>
+        <p style="margin-bottom:32px;">
+            Cinema, salons, restaurants & more —<br>book instantly across 5 cities
+        </p>
+        <div style="display:flex; gap:24px; justify-content:center;
+                    flex-wrap:wrap; margin-top:40px;">
+            <div style="text-align:center;">
+                <div style="font-size:32px; font-weight:900; color:#fff;">9+</div>
+                <div style="font-size:12px; color:#64748b; font-weight:500;">Malls</div>
+            </div>
+            <div style="width:1px; background:rgba(255,255,255,0.08);"></div>
+            <div style="text-align:center;">
+                <div style="font-size:32px; font-weight:900; color:#fff;">5</div>
+                <div style="font-size:12px; color:#64748b; font-weight:500;">Cities</div>
+            </div>
+            <div style="width:1px; background:rgba(255,255,255,0.08);"></div>
+            <div style="text-align:center;">
+                <div style="font-size:32px; font-weight:900; color:#fff;">90+</div>
+                <div style="font-size:12px; color:#64748b; font-weight:500;">Stores</div>
+            </div>
+            <div style="width:1px; background:rgba(255,255,255,0.08);"></div>
+            <div style="text-align:center;">
+                <div style="font-size:32px; font-weight:900; color:#fff;">24/7</div>
+                <div style="font-size:12px; color:#64748b; font-weight:500;">Bookings</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+
+<!-- City Filter -->
+<div class="fade-in fade-in-1" style="margin-bottom:40px;">
+    <p class="section-title">🏙️ Filter by City</p>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a href="{% url 'home' %}" class="city-btn {% if not selected_city %}active{% endif %}">
+            All Cities
+        </a>
+        {% for city in cities %}
+        <a href="?city={{ city.id }}"
+           class="city-btn {% if selected_city.id == city.id %}active{% endif %}">
+            📍 {{ city.name }}
+        </a>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Mall Cards -->
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+    <p class="section-title" style="margin-bottom:0;">
+        {% if selected_city %}🏢 Malls in {{ selected_city.name }}
+        {% else %}🏢 Featured Malls{% endif %}
+    </p>
+    <span style="color:#475569; font-size:13px; font-weight:500;">
+        {{ malls.count }} mall{{ malls.count|pluralize }}
+    </span>
+</div>
+
+<div class="card-grid fade-in fade-in-2" style="margin-bottom:64px;">
+    {% for mall in malls %}
+    <div class="card">
+        {% if mall.image_url %}
+        <div style="position:relative; overflow:hidden; height:200px;">
+            <img src="{{ mall.image_url }}" alt="{{ mall.name }}" class="card-img"
+                 style="transition:transform 0.4s;"
+                 onmouseover="this.style.transform='scale(1.05)'"
+                 onmouseout="this.style.transform='scale(1)'">
+            <div style="position:absolute; top:12px; left:12px;">
+                <span style="background:rgba(0,0,0,0.6); backdrop-filter:blur(8px);
+                             color:#a78bfa; font-size:11px; font-weight:700;
+                             padding:4px 10px; border-radius:6px; text-transform:uppercase;
+                             letter-spacing:1px;">
+                    {{ mall.city.name }}
+                </span>
+            </div>
+        </div>
+        {% else %}
+        <div class="card-img-placeholder">🏢</div>
+        {% endif %}
+        <div class="card-body">
+            <h2>{{ mall.name }}</h2>
+            <p>{{ mall.address|truncatechars:60 }}</p>
+            <div style="display:flex; justify-content:space-between;
+                        align-items:center; margin-bottom:16px;">
+                <span style="font-size:12px; color:#475569;">
+                    🏪 {{ mall.floors.count }} Floors
+                </span>
+            </div>
+            <a href="{% url 'mall_detail' mall.id %}" class="btn btn-block">
+                Explore Mall →
+            </a>
+        </div>
+    </div>
+    {% empty %}
+    <p style="color:#475569;">No malls found.</p>
+    {% endfor %}
+</div>
+
+<!-- Top Bookable Stores -->
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+    <p class="section-title" style="margin-bottom:0;">⭐ Top Bookable Stores</p>
+    <span style="color:#475569; font-size:13px;">Book your spot instantly</span>
+</div>
+
+<div class="card-grid fade-in fade-in-3" style="margin-bottom:64px;">
+    {% for store in top_stores %}
+    <div class="card">
+        {% if store.image_url %}
+        <div style="position:relative; overflow:hidden; height:160px;">
+            <img src="{{ store.image_url }}" alt="{{ store.name }}"
+                 style="width:100%; height:100%; object-fit:cover; transition:transform 0.4s;"
+                 onmouseover="this.style.transform='scale(1.05)'"
+                 onmouseout="this.style.transform='scale(1)'">
+            <div style="position:absolute; top:12px; right:12px;">
+                <span class="badge badge-bookable">✅ Bookable</span>
+            </div>
+        </div>
+        {% else %}
+        <div style="height:160px; background:linear-gradient(135deg,#1e1b4b,#1e3a5f);
+                    display:flex; align-items:center; justify-content:center; font-size:48px;">
+            {% if store.category == 'cinema' %}🎬
+            {% elif store.category == 'salon' %}💇
+            {% elif store.category == 'restaurant' %}🍽️
+            {% elif store.category == 'gaming' %}🎮
+            {% else %}🏪{% endif %}
+        </div>
+        {% endif %}
+        <div class="card-body">
+            <span style="font-size:11px; color:#7c3aed; font-weight:700;
+                         text-transform:uppercase; letter-spacing:1px;">
+                {{ store.get_category_display }}
+            </span>
+            <h2 style="font-size:16px;">{{ store.name }}</h2>
+            <p style="font-size:12px; margin-bottom:4px;">
+                📍 {{ store.floor.mall.name }}, {{ store.floor.mall.city.name }}
+            </p>
+            <p style="font-size:12px; margin-bottom:16px;">
+                🕐 {{ store.open_time }} – {{ store.close_time }}
+            </p>
+            <a href="{% url 'store_detail' store.id %}" class="btn btn-block">
+                Book Now →
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Why MallMate -->
+<p class="section-title fade-in fade-in-4">✨ Why MallMate?</p>
+<div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+            gap:16px; margin-bottom:64px;">
+    {% for feature in "1234" %}
+    <div style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.06);
+                border-radius:16px; padding:28px; text-align:center;
+                transition:all 0.3s;"
+         onmouseover="this.style.borderColor='rgba(139,92,246,0.3)';this.style.transform='translateY(-4px)'"
+         onmouseout="this.style.borderColor='rgba(255,255,255,0.06)';this.style.transform='translateY(0)'">
+        {% if forloop.counter == 1 %}
+        <div style="font-size:36px; margin-bottom:14px;">🎯</div>
+        <h2 style="font-size:15px; margin-bottom:8px; color:#f1f5f9;">Easy Booking</h2>
+        <p style="font-size:13px; color:#475569; line-height:1.6;">Book cinema, salon & restaurants in seconds</p>
+        {% elif forloop.counter == 2 %}
+        <div style="font-size:36px; margin-bottom:14px;">🤖</div>
+        <h2 style="font-size:15px; margin-bottom:8px; color:#f1f5f9;">AI Navigation</h2>
+        <p style="font-size:13px; color:#475569; line-height:1.6;">Ask our AI bot where any store is located</p>
+        {% elif forloop.counter == 3 %}
+        <div style="font-size:36px; margin-bottom:14px;">💳</div>
+        <h2 style="font-size:15px; margin-bottom:8px; color:#f1f5f9;">Secure Payments</h2>
+        <p style="font-size:13px; color:#475569; line-height:1.6;">Powered by Razorpay — fast & safe</p>
+        {% elif forloop.counter == 4 %}
+        <div style="font-size:36px; margin-bottom:14px;">🗺️</div>
+        <h2 style="font-size:15px; margin-bottom:8px; color:#f1f5f9;">Floor Guide</h2>
+        <p style="font-size:13px; color:#475569; line-height:1.6;">Visual floor maps for easy navigation</p>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+
+{% endblock %}

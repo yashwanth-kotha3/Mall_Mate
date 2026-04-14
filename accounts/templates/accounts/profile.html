@@ -1,0 +1,114 @@
+{% extends 'mall/base.html' %}
+
+{% block hero %}
+<div class="hero">
+    <div style="width:80px; height:80px; border-radius:50%;
+                background:linear-gradient(135deg,#7c3aed,#2563eb);
+                display:flex; align-items:center; justify-content:center;
+                font-size:36px; margin:0 auto 16px;">
+        👤
+    </div>
+    <h1 style="font-size:32px;">{{ user.username }}</h1>
+    <p>{{ user.email|default:"No email set" }}</p>
+    <div style="margin-top:16px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+        <a href="{% url 'edit_profile' %}"
+           style="background:rgba(255,255,255,0.15); color:white; padding:8px 20px;
+                  border-radius:30px; text-decoration:none; font-size:13px;
+                  font-weight:600; border:1px solid rgba(255,255,255,0.3);">
+            ✏️ Edit Profile
+        </a>
+        <a href="{% url 'change_password' %}"
+           style="background:rgba(255,255,255,0.15); color:white; padding:8px 20px;
+                  border-radius:30px; text-decoration:none; font-size:13px;
+                  font-weight:600; border:1px solid rgba(255,255,255,0.3);">
+            🔒 Change Password
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+
+<!-- Stats -->
+<div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
+            gap:16px; margin-bottom:40px;">
+    <div class="card" style="padding:24px; text-align:center;">
+        <div style="font-size:36px; font-weight:800; color:#a78bfa;">{{ total }}</div>
+        <div style="color:#818cf8; font-size:14px; margin-top:4px;">Total Bookings</div>
+    </div>
+    <div class="card" style="padding:24px; text-align:center;">
+        <div style="font-size:36px; font-weight:800; color:#22c55e;">{{ confirmed }}</div>
+        <div style="color:#818cf8; font-size:14px; margin-top:4px;">Confirmed</div>
+    </div>
+    <div class="card" style="padding:24px; text-align:center;">
+        <div style="font-size:36px; font-weight:800; color:#2563eb;">
+            {{ user.date_joined|date:'Y' }}
+        </div>
+        <div style="color:#818cf8; font-size:14px; margin-top:4px;">Member Since</div>
+    </div>
+</div>
+
+<!-- Recent Bookings -->
+<p class="section-title">🕐 Recent Bookings</p>
+
+{% if recent %}
+<div style="display:flex; flex-direction:column; gap:14px; margin-bottom:40px;">
+    {% for booking in recent %}
+    <div class="card" style="padding:20px;">
+        <div style="display:flex; justify-content:space-between;
+                    align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+                <h2 style="font-size:16px; margin-bottom:4px;">
+                    {{ booking.slot.store.name }}
+                </h2>
+                <p style="color:#818cf8; font-size:13px; margin-bottom:2px;">
+                    🏬 {{ booking.slot.store.floor.mall.name }}
+                </p>
+                <p style="color:#a5b4fc; font-size:13px;">
+                    📅 {{ booking.slot.date }} &nbsp;|&nbsp;
+                    🕐 {{ booking.slot.start_time|time:'h:i A' }}
+                </p>
+            </div>
+            {% if booking.status == 'confirmed' %}
+            <span class="badge badge-bookable" style="font-size:13px; padding:6px 14px;">
+                ✅ Confirmed
+            </span>
+            {% else %}
+            <span class="badge badge-walkin" style="font-size:13px; padding:6px 14px;">
+                {{ booking.status|title }}
+            </span>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+    <a href="{% url 'my_bookings' %}" class="btn" style="align-self:flex-start;">
+        View All Bookings →
+    </a>
+</div>
+{% else %}
+<div style="text-align:center; padding:40px 0; color:#818cf8;">
+    <div style="font-size:48px; margin-bottom:12px;">📭</div>
+    <p>No bookings yet.</p>
+    <a href="{% url 'home' %}" class="btn" style="margin-top:16px;">Explore Malls →</a>
+</div>
+{% endif %}
+
+<!-- Account Info -->
+<p class="section-title">⚙️ Account Info</p>
+<div class="card" style="padding:24px; margin-bottom:40px;">
+    <p style="margin-bottom:12px; color:#a5b4fc;">
+        👤 Username: <strong style="color:#fff;">{{ user.username }}</strong>
+    </p>
+    <p style="margin-bottom:12px; color:#a5b4fc;">
+        📧 Email: <strong style="color:#fff;">{{ user.email|default:"Not set" }}</strong>
+    </p>
+    <p style="margin-bottom:20px; color:#a5b4fc;">
+        📅 Joined: <strong style="color:#fff;">{{ user.date_joined|date:'d M Y' }}</strong>
+    </p>
+    <div style="display:flex; gap:12px; flex-wrap:wrap;">
+        <a href="{% url 'edit_profile' %}" class="btn">✏️ Edit Profile</a>
+        <a href="{% url 'change_password' %}" class="btn-outline">🔒 Change Password</a>
+    </div>
+</div>
+
+{% endblock %}

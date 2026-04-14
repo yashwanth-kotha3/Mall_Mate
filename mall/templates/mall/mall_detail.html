@@ -1,0 +1,182 @@
+{% extends 'mall/base.html' %}
+
+{% block hero %}
+<div class="hero">
+    <h1>{{ mall.name }}</h1>
+    <p>📍 {{ mall.address }}</p>
+    {% if avg_rating %}
+    <div style="margin-top:12px;">
+        <span style="font-size:22px;">
+            {% for i in "12345" %}
+                {% if forloop.counter <= avg_rating %}⭐{% else %}☆{% endif %}
+            {% endfor %}
+        </span>
+        <span style="color:#ddd6fe; font-weight:700; margin-left:8px;">
+            {{ avg_rating|floatformat:1 }}/5
+        </span>
+        <span style="color:#c4b5fd; font-size:13px;">
+            ({{ mall_reviews.count }} review{{ mall_reviews.count|pluralize }})
+        </span>
+    </div>
+    {% endif %}
+    <a href="{% url 'floor_map' mall.id %}"
+       style="display:inline-block; margin-top:20px; background:rgba(255,255,255,0.15);
+              color:white; padding:10px 24px; border-radius:30px; text-decoration:none;
+              font-weight:600; font-size:14px; border:1px solid rgba(255,255,255,0.3);">
+        🗺️ View Floor Map
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+
+{% if mall.image_url %}
+<div style="margin-bottom:30px; border-radius:16px; overflow:hidden; max-height:300px;">
+    <img src="{{ mall.image_url }}" alt="{{ mall.name }}"
+         style="width:100%; object-fit:cover; max-height:300px;">
+</div>
+{% endif %}
+
+<p class="section-title">🏪 Explore Stores</p>
+
+{% for floor in floors %}
+<div class="floor-section">
+    <div class="floor-title">🏢 {{ floor.name }}</div>
+    {% for store in floor.stores.all %}
+    <div class="store-row">
+        <div style="display:flex; align-items:center; gap:14px;">
+            {% if store.image_url %}
+            <img src="{{ store.image_url }}" alt="{{ store.name }}"
+                 style="width:52px; height:52px; border-radius:10px; object-fit:cover; flex-shrink:0;">
+            {% else %}
+            <div style="width:52px; height:52px; border-radius:10px; background:#2d2a5e;
+                        display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0;">
+                {% if store.category == 'cinema' %}🎬
+                {% elif store.category == 'salon' %}💇
+                {% elif store.category == 'restaurant' %}🍽️
+                {% elif store.category == 'gaming' %}🎮
+                {% elif store.category == 'grocery' %}🛒
+                {% elif store.category == 'fashion' %}👗
+                {% else %}🏪{% endif %}
+            </div>
+            {% endif %}
+            <div class="store-info">
+                <strong>{{ store.name }}</strong>
+                <small>{{ store.get_category_display }} &nbsp;|&nbsp; 🕐 {{ store.open_time }} – {{ store.close_time }}</small>
+            </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px;">
+            {% if store.is_bookable %}
+                <span class="badge badge-bookable">✅ Bookable</span>
+                <a href="{% url 'store_detail' store.id %}" class="btn">Book Now</a>
+            {% else %}
+                <span class="badge badge-walkin">📍 Walk-in</span>
+                <a href="{% url 'store_detail' store.id %}" class="btn-outline">View</a>
+            {% endif %}
+        </div>
+    </div>
+    {% empty %}
+    <p style="color:#818cf8; font-size:14px;">No stores on this floor yet.</p>
+    {% endfor %}
+</div>
+{% empty %}
+<p style="color:#818cf8;">No floors added yet.</p>
+{% endfor %}
+
+<!-- Mall Reviews -->
+<p class="section-title" style="margin-top:48px;">⭐ Mall Reviews</p>
+
+{% if messages %}
+{% for message in messages %}
+<div class="alert {% if message.tags == 'error' %}alert-error{% else %}alert-success{% endif %}"
+     style="margin-bottom:16px;">{{ message }}</div>
+{% endfor %}
+{% endif %}
+
+{% if user.is_authenticated and not user_reviewed %}
+<div class="card" style="padding:28px; margin-bottom:28px;">
+    <h2 style="margin-bottom:20px; font-size:18px;">✍️ Rate This Mall</h2>
+    <form method="POST" action="{% url 'add_mall_review' mall.id %}">
+        {% csrf_token %}
+        <div style="margin-bottom:20px;">
+            <label style="color:#a5b4fc; font-size:13px; display:block; margin-bottom:10px;">Your Rating</label>
+            <div style="display:flex; gap:8px;" id="mall-star-container">
+                {% for i in "12345" %}
+                <span class="mall-star" data-value="{{ forloop.counter }}"
+                      style="font-size:32px; cursor:pointer; color:#374151;">★</span>
+                {% endfor %}
+            </div>
+            <input type="hidden" name="rating" id="mall-rating-input" value="">
+        </div>
+        <div style="margin-bottom:20px;">
+            <label style="color:#a5b4fc; font-size:13px; display:block; margin-bottom:6px;">Comment (optional)</label>
+            <textarea name="comment" rows="3"
+                style="width:100%; padding:12px 16px; border-radius:10px; border:1px solid #4c1d95;
+                       background:#1e1b4b; color:white; font-size:14px;
+                       font-family:'Poppins',sans-serif; resize:vertical;"></textarea>
+        </div>
+        <button type="submit" class="btn" style="padding:11px 28px;">Submit Review →</button>
+    </form>
+</div>
+
+<script>
+    const mallStars = document.querySelectorAll('.mall-star');
+    const mallRatingInput = document.getElementById('mall-rating-input');
+    let mallSelected = 0;
+    mallStars.forEach(star => {
+        star.addEventListener('mouseover', function(){
+            let val = this.dataset.value;
+            mallStars.forEach(s => s.style.color = s.dataset.value <= val ? '#f59e0b' : '#374151');
+        });
+        star.addEventListener('mouseout', function(){
+            mallStars.forEach(s => s.style.color = s.dataset.value <= mallSelected ? '#f59e0b' : '#374151');
+        });
+        star.addEventListener('click', function(){
+            mallSelected = this.dataset.value;
+            mallRatingInput.value = mallSelected;
+            mallStars.forEach(s => s.style.color = s.dataset.value <= mallSelected ? '#f59e0b' : '#374151');
+        });
+    });
+</script>
+
+{% elif user.is_authenticated and user_reviewed %}
+<div style="background:#1e1b4b; border-radius:12px; padding:16px; margin-bottom:28px; color:#818cf8; font-size:14px;">
+    ✅ You have already reviewed this mall. Thanks for your feedback!
+</div>
+{% else %}
+<div style="background:#1e1b4b; border-radius:12px; padding:16px; margin-bottom:28px;">
+    <p style="color:#818cf8; font-size:14px;">
+        <a href="{% url 'login' %}" style="color:#a78bfa;">Login</a> to write a review.
+    </p>
+</div>
+{% endif %}
+
+{% if mall_reviews %}
+<div style="display:flex; flex-direction:column; gap:14px; margin-bottom:40px;">
+    {% for review in mall_reviews %}
+    <div class="card" style="padding:20px;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px;">
+            <div>
+                <strong style="color:#e0e7ff;">👤 {{ review.user.username }}</strong>
+                <span style="margin-left:12px; font-size:18px;">
+                    {% for i in "12345" %}
+                        {% if forloop.counter <= review.rating %}⭐{% endif %}
+                    {% endfor %}
+                </span>
+            </div>
+            <span style="color:#6d6d8a; font-size:12px;">{{ review.created_at|date:'d M Y' }}</span>
+        </div>
+        {% if review.comment %}
+        <p style="color:#a5b4fc; font-size:14px; margin:0;">{{ review.comment }}</p>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div style="text-align:center; padding:30px; color:#818cf8;">
+    <div style="font-size:40px; margin-bottom:12px;">💬</div>
+    <p>No reviews yet. Be the first to review this mall!</p>
+</div>
+{% endif %}
+
+{% endblock %}
